@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mafia Night</title>
+  <link rel="stylesheet" href="/static/style.css?v=20260723-ui-4" />
+</head>
+<body>
+  <main id="entry" class="entry-screen">
+    <section class="entry-panel">
+      <div class="pixel-logo" aria-hidden="true"><span>◆</span></div>
+      <p class="wordmark">MAFIA NIGHT · 8 BIT EDITION</p>
+      <h1>이 마을엔<br />마피아가 있다</h1>
+      <p class="entry-copy">당신을 기다리는 7명의 참가자가 있습니다.<br />상대 참가자들은 AI로 진행됩니다.</p>
+      <form id="entryForm" class="entry-form">
+        <label for="playerName">게임에서 사용할 이름</label>
+        <input id="playerName" maxlength="20" autocomplete="nickname" placeholder="이름을 입력하세요" />
+        <button id="enterButton" type="submit" disabled>입장하기</button>
+      </form>
+      <button id="resumeButton" class="text-button hidden" type="button">진행 중인 게임으로 돌아가기</button>
+      <p id="entryError" class="form-error" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <main id="lobby" class="lobby-screen hidden">
+    <section class="lobby-panel">
+      <p class="wordmark">WAITING ROOM · 8/8</p>
+      <h2>마을 사람들이 모이고 있습니다</h2>
+      <div id="lobbyPlayers" class="lobby-players"></div>
+      <div id="lobbyMessage" class="lobby-message" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <main id="game" class="game-screen hidden">
+    <header class="game-header">
+      <div class="hud-phase">
+        <span class="hud-icon" aria-hidden="true">☀</span>
+        <span id="dayLabel" class="day-label">1일 차</span>
+        <strong id="phaseLabel">낮 토론</strong>
+      </div>
+      <div class="header-meta">
+        <span id="connectionLabel" class="connection-label"><i></i> 연결됨</span>
+        <span id="aliveLabel">생존 8명</span>
+        <span id="timerLabel" class="timer"></span>
+        <button id="logToggle" class="quiet-button log-toggle" type="button" aria-expanded="false">기록</button>
+        <button id="roleButton" class="quiet-button" type="button">역할</button>
+        <button id="rulesButton" class="quiet-button" type="button">룰 설명</button>
+        <button id="leaveButton" class="quiet-button" type="button">나가기</button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <section class="stage-column">
+        <div id="spectatorBanner" class="spectator-banner hidden">사망했습니다 · 남은 게임을 관전 중입니다</div>
+        <div id="pixelStage" class="pixel-stage" aria-label="마피아 게임 마을 광장">
+          <div class="sky-decor" aria-hidden="true">
+            <div class="pixel-sun"></div>
+            <div class="pixel-moon"></div>
+            <div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="village-backdrop" aria-hidden="true">
+            <div class="house house-left"><i></i><b></b></div>
+            <div class="town-hall"><i></i><b></b><span></span></div>
+            <div class="house house-right"><i></i><b></b></div>
+          </div>
+          <div class="plaza-ground" aria-hidden="true"></div>
+          <div id="participants" class="participants stage-participants"></div>
+          <div class="stage-vignette" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside id="eventLogPanel" class="event-log-panel" aria-label="게임 대화 기록">
+        <div class="log-header">
+          <div><h2>대화 기록</h2></div>
+          <button id="closeLog" class="log-close" type="button" aria-label="기록 닫기">×</button>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div class="log-action-dock">
+          <section id="privateInfo" class="private-info hidden"></section>
+          <section id="voteSummary" class="vote-summary hidden">
+            <h3>공개된 투표</h3>
+            <div id="voteLines"></div>
+          </section>
+          <div id="voteWarning" class="vote-warning hidden" role="status" aria-live="assertive">
+            <strong>곧 투표가 시작됩니다</strong>
+            <span id="voteWarningTimer">10초 동안 마지막 의견을 정리해 주세요.</span>
+          </div>
+          <div id="actionArea" class="action-area"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="roleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+    <div class="modal-card role-card">
+      <button id="closeRole" class="modal-close" type="button" aria-label="닫기">×</button>
+      <p class="modal-kicker">ROLE CARD · 비밀 정보</p>
+      <div id="roleSymbol" class="role-symbol" aria-hidden="true"></div>
+      <p>이번 게임에서 당신의 역할은</p>
+      <h2 id="roleTitle"></h2>
+      <p id="roleDescription"></p>
+      <div id="roleObjective" class="role-objective"></div>
+      <div id="teammateInfo" class="teammate-info hidden"></div>
+      <p class="role-warning">이 정보는 다른 참가자에게 자동으로 공개되지 않습니다.</p>
+      <button id="confirmRole" type="button">역할을 확인하고 게임 시작</button>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-card rules-card">
+      <button id="closeRules" class="modal-close" type="button" aria-label="룰 설명 닫기">×</button>
+      <p class="modal-kicker">HOW TO PLAY · 게임 규칙</p>
+      <h2 id="rulesTitle">마피아 게임 룰</h2>
+      <ol class="rules-list">
+        <li><strong>구성</strong><span>8명 중 마피아 2명, 경찰 1명, 의사 1명, 시민 4명입니다.</span></li>
+        <li><strong>밤</strong><span>마피아는 한 명을 공격하고, 경찰은 한 명을 조사하며, 의사는 한 명을 보호합니다.</span></li>
+        <li><strong>낮</strong><span>밤의 결과를 확인한 뒤 생존자들이 대화하며 마피아를 추리합니다.</span></li>
+        <li><strong>처형</strong><span>후보 지목 투표 → 후보의 최후 변론 → 처형 찬반 투표 순서로 진행됩니다.</span></li>
+        <li><strong>승리</strong><span>시민 팀은 마피아를 모두 제거하면 승리합니다. 마피아는 시민 팀과 같은 수가 되면 승리합니다.</span></li>
+        <li><strong>주의</strong><span>역할과 조사 결과는 자동 공개되지 않습니다. 대화에서 공개하거나 끝까지 숨길 수 있습니다.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card result-card">
+      <p class="modal-kicker">게임 종료</p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultCopy"></p>
+      <div id="roleReveal" class="role-reveal"></div>
+      <section class="debrief-section">
+        <h3>게임 타임라인</h3>
+        <div id="debriefTimeline" class="debrief-timeline"></div>
+      </section>
+      <div class="result-actions">
+        <button id="playAgain" type="button">다시 플레이</button>
+        <button id="goHome" class="secondary-button" type="button">홈으로</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="investigationModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="investigationTitle">
+    <div class="modal-card investigation-card">
+      <p class="modal-kicker">경찰 조사 결과 · 비밀 정보</p>
+      <div id="investigationSymbol" class="role-symbol investigation-symbol" aria-hidden="true">◎</div>
+      <p id="investigationTarget" class="investigation-target"></p>
+      <h2 id="investigationTitle"></h2>
+      <p class="investigation-copy">이 조사 결과는 당신만 알고 있습니다.</p>
+      <button id="closeInvestigation" type="button">결과 확인</button>
+    </div>
+  </div>
+
+  <div id="sceneOverlay" class="scene-overlay hidden" aria-live="assertive">
+    <div class="scene-pixel-icon" aria-hidden="true"></div>
+    <span id="sceneKicker"></span>
+    <strong id="sceneTitle"></strong>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="/static/app.js?v=20260723-ui-4"></script>
+</body>
+</html>

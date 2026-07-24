@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+  <defs>
+    <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cddff" stop-opacity=".72"/>
+      <stop offset=".58" stop-color="#d6ecdd" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#ffe6a2" stop-opacity=".48"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <g fill="url(#day)">
+    <rect x="420" y="148" width="122" height="175"/>
+    <rect x="1122" y="148" width="124" height="175"/>
+  </g>
+  <g fill="#bde7ff" opacity=".3" filter="url(#glow)">
+    <rect x="414" y="142" width="134" height="187"/>
+    <rect x="1116" y="142" width="136" height="187"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+python-dotenv==1.1.0
+httpx==0.28.1
+SQLAlchemy[asyncio]==2.0.41
+asyncpg==0.30.0
+alembic==1.16.1
+redis==6.2.0
+PyJWT==2.10.1
+pwdlib[argon2]==0.2.1

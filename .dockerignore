@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+data
+node_modules
+dist
+docs
+tests
+static/assets/villager-atlas-source-v1.png
+static/assets/villager-atlas-v1.png

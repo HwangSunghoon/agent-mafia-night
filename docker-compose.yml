@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agent_mafia
+      POSTGRES_USER: agent_mafia
+      POSTGRES_PASSWORD: agent_mafia
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_mafia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://agent_mafia:agent_mafia@postgres:5432/agent_mafia
+      REDIS_URL: redis://redis:6379/0
+      SERVICE_MODE: "true"
+      LLM_PROVIDER: ${LLM_PROVIDER:-chatku}
+      CHATKU_BASE_URL: ${CHATKU_BASE_URL:-}
+      CHATKU_API_KEY: ${CHATKU_API_KEY:-}
+      CHATKU_MODEL: ${CHATKU_MODEL:-}
+      CHATKU_TEMPERATURE: ${CHATKU_TEMPERATURE:-0.9}
+      CHATKU_ANALYSIS_MODEL: ${CHATKU_ANALYSIS_MODEL:-}
+      CHATKU_DIALOGUE_MODEL: ${CHATKU_DIALOGUE_MODEL:-}
+      CHATKU_DECISION_MODEL: ${CHATKU_DECISION_MODEL:-}
+      CHATKU_ANALYSIS_TEMPERATURE: ${CHATKU_ANALYSIS_TEMPERATURE:-0.25}
+      CHATKU_DIALOGUE_TEMPERATURE: ${CHATKU_DIALOGUE_TEMPERATURE:-0.82}
+      CHATKU_DECISION_TEMPERATURE: ${CHATKU_DECISION_TEMPERATURE:-0.3}
+      CHATKU_PIPELINE_RETRIES: ${CHATKU_PIPELINE_RETRIES:-1}
+      CHATKU_MAX_CONCURRENCY: ${CHATKU_MAX_CONCURRENCY:-3}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v8-role-claim-stability}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      AI_TURN_TIMEOUT_SECONDS: ${AI_TURN_TIMEOUT_SECONDS:-75}
+      AI_MESSAGE_DELAY_MIN: ${AI_MESSAGE_DELAY_MIN:-3.8}
+      AI_MESSAGE_DELAY_MAX: ${AI_MESSAGE_DELAY_MAX:-5.8}
+      DAY_MIN_DIALOGUE_MESSAGES: ${DAY_MIN_DIALOGUE_MESSAGES:-12}
+      MAX_REBUTTAL_CYCLES: ${MAX_REBUTTAL_CYCLES:-2}
+      VOTE_REVEAL_DELAY_SECONDS: ${VOTE_REVEAL_DELAY_SECONDS:-2.2}
+      NIGHT_ROLE_STEP_DELAY_SECONDS: ${NIGHT_ROLE_STEP_DELAY_SECONDS:-2.8}
+      NIGHT_RESULT_DELAY_SECONDS: ${NIGHT_RESULT_DELAY_SECONDS:-4.8}
+      MORNING_REVEAL_DELAY_SECONDS: ${MORNING_REVEAL_DELAY_SECONDS:-2.2}
+      VOTE_GRACE_SECONDS: ${VOTE_GRACE_SECONDS:-10}
+      VOTE_GRACE_MAX_EXTENSION_SECONDS: ${VOTE_GRACE_MAX_EXTENSION_SECONDS:-20}
+      PLAY_RATE_LIMIT_PER_MINUTE: ${PLAY_RATE_LIMIT_PER_MINUTE:-10}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && uvicorn src.app:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  postgres_data:
+  redis_data:
