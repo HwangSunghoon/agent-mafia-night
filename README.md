@@ -219,4 +219,4 @@ agent_mafia_mvp/
 
 ## License
 
-별도의 라이선스를 추가하기 전까지 모든 권리는 프로젝트 작성자에게 있습니다.
+이 프로젝트는 [MIT License](LICENSE)로 배포됩니다.
